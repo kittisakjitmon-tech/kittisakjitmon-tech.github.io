@@ -39,8 +39,8 @@ const en = {
     lead: 'Ten years of shipping complete products: web apps, REST APIs, desktop apps and real-time dashboards. I work across the whole stack, from the interface and the API to database design, security, CI/CD and deployment.',
     now: 'Right now I am the sole developer of BOS, a back-office and point-of-sale platform for gas stations. I use AI coding agents every day, and I build LLM features into production systems.',
     email: 'Email me',
-    resumeEn: 'Résumé in English (PDF)',
-    resumeTh: 'Résumé in Thai (PDF)',
+    resumeEn: 'Resume in English (PDF)',
+    resumeTh: 'Resume in Thai (PDF)',
     photoAlt: 'Portrait of Kittisak Jitmon',
     facts: [
       ['Based in', 'Chonburi, Thailand'],
@@ -184,8 +184,8 @@ const en = {
     copied: 'Copied',
     linkedin: 'LinkedIn',
     github: 'GitHub',
-    resumeEn: 'Résumé in English (PDF)',
-    resumeTh: 'Résumé in Thai (PDF)',
+    resumeEn: 'Resume in English (PDF)',
+    resumeTh: 'Resume in Thai (PDF)',
     receipt: {
       role: 'Full Stack Developer',
       place: 'Chonburi, Thailand',
