@@ -7,7 +7,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import './styles.css';
 
-import { content, boardMessages } from './content.js';
+import { content, boardMessages, tickerText } from './content.js';
 import { renderPage, renderFooter } from './render.js';
 import { initMotion } from './motion.js';
 
@@ -22,6 +22,12 @@ const store = {
 let lang = root.lang === 'th' ? 'th' : 'en';
 let cleanup = null;
 let first = true;
+
+// The ticker owns a WebGL canvas, so it is created once and moved back into
+// place whenever the page text is re-rendered for another language.
+const tickerEl = document.createElement('div');
+tickerEl.className = 'ticker';
+tickerEl.setAttribute('aria-hidden', 'true');
 
 function paintChrome(c) {
   document.title = c.meta.title;
@@ -39,11 +45,32 @@ function paint() {
   root.lang = lang;
   if (cleanup) cleanup();
   document.querySelector('#main').innerHTML = renderPage(c, lang);
+  document.querySelector('[data-ticker-slot]').replaceWith(tickerEl);
   document.querySelector('#foot').innerHTML = renderFooter(c);
   paintChrome(c);
   cleanup = initMotion(document, c, { reduced, first });
   first = false;
+  onScroll();
 }
+
+// Header progress bar and the experience rail both follow the scroll position.
+let scrollRaf = 0;
+function onScroll() {
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    const max = root.scrollHeight - window.innerHeight;
+    root.style.setProperty('--scroll', max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : '0');
+    const timeline = document.querySelector('[data-timeline]');
+    if (timeline && !reduced) {
+      const box = timeline.getBoundingClientRect();
+      const done = (window.innerHeight * 0.62 - box.top) / box.height;
+      timeline.style.setProperty('--tl', Math.min(1, Math.max(0, done)).toFixed(4));
+    }
+  });
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
 
 document.querySelectorAll('[data-lang]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -66,9 +93,11 @@ paint();
 const board = document.querySelector('#board');
 import('./board/flipboard.js')
   .then(({ createFlipBoard }) => {
-    createFlipBoard(board.querySelector('.board-stage'), { messages: boardMessages, reduced });
+    createFlipBoard(board.querySelector('.board-stage'), { messages: boardMessages, reduced, scrollTilt: true });
     board.classList.add('is-live');
+    createFlipBoard(tickerEl, { mode: 'ticker', text: tickerText, reduced });
   })
   .catch(() => {
     board.classList.add('no-webgl');
+    tickerEl.hidden = true;
   });

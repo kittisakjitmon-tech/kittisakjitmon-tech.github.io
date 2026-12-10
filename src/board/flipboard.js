@@ -1,13 +1,19 @@
 import * as THREE from 'three';
 import { eases } from 'animejs';
-import { layoutText } from './font5x7.js';
+import { GLYPHS, layoutText } from './font5x7.js';
 
 // A flip-dot sign: thousands of two-sided discs (yellow face, black back)
 // drawn as one InstancedMesh. Each disc flips on its diagonal, like the real thing.
+//
+// Two modes:
+//   board  - cycles through centred messages (the hero sign)
+//   ticker - one line of text scrolling right to left (the thin strip)
 
 const FOV = 16;
 const FLIP_MS = 460;
 const HOLD_MS = 4800;
+const TICK_MS = 85;
+const TICK_FLIP_MS = 170;
 const AXIS = new THREE.Vector3(1, 1, 0).normalize();
 const snap = eases.outBack(1.9); // overshoot gives the mechanical "clack"
 
@@ -18,7 +24,23 @@ const SWEEPS = [
   (c, r, cols) => (cols - c) * 9,
 ];
 
-export function createFlipBoard(host, { messages, reduced = false }) {
+// Text as a list of 7-dot columns, with one blank column between glyphs.
+function textToColumns(text) {
+  const columns = [];
+  for (const ch of text) {
+    const glyph = GLYPHS[ch] || GLYPHS[' '];
+    for (let x = 0; x < 5; x++) {
+      const col = new Uint8Array(7);
+      for (let y = 0; y < 7; y++) col[y] = glyph[y][x] === '#' ? 1 : 0;
+      columns.push(col);
+    }
+    columns.push(new Uint8Array(7));
+  }
+  return columns;
+}
+
+export function createFlipBoard(host, { mode = 'board', messages = [], text = '', reduced = false, scrollTilt = false }) {
+  const ticker = mode === 'ticker';
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x15171a, 1);
@@ -55,6 +77,10 @@ export function createFlipBoard(host, { messages, reduced = false }) {
   let lastShow = 0;
   let started = false;
 
+  const strip = ticker ? textToColumns(text) : null;
+  let offset = 0;
+  let lastTick = 0;
+
   const m4 = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
   const pos = new THREE.Vector3();
@@ -75,22 +101,23 @@ export function createFlipBoard(host, { messages, reduced = false }) {
     if (!active[i]) { active[i] = 1; activeList.push(i); }
   }
 
+  function settle() {
+    activeList.length = 0;
+    poked.length = 0;
+    active.fill(0);
+    pokeUntil.fill(0);
+    for (let i = 0; i < msg.length; i++) { v[i] = to[i] = msg[i]; place(i); }
+    mesh.instanceMatrix.needsUpdate = true;
+    dirty = true;
+  }
+
   function show(index, now, instant) {
     const grid = layoutText(messages[index], cols, rows);
     if (!grid) return;
     msg = grid;
     current = index;
     lastShow = now;
-    if (instant) {
-      activeList.length = 0;
-      poked.length = 0;
-      active.fill(0);
-      pokeUntil.fill(0);
-      for (let i = 0; i < msg.length; i++) { v[i] = to[i] = msg[i]; place(i); }
-      mesh.instanceMatrix.needsUpdate = true;
-      dirty = true;
-      return;
-    }
+    if (instant) { settle(); return; }
     const delayOf = SWEEPS[sweep++ % SWEEPS.length];
     for (let i = 0; i < msg.length; i++) {
       const c = i % cols;
@@ -99,20 +126,44 @@ export function createFlipBoard(host, { messages, reduced = false }) {
     }
   }
 
+  // Ticker: copy the window [offset, offset + cols) of the text strip onto rows 1-7.
+  function tick(now, instant) {
+    for (let c = 0; c < cols; c++) {
+      const column = strip[(c + offset) % strip.length];
+      for (let y = 0; y < 7; y++) {
+        const i = (y + 1) * cols + c;
+        if (msg[i] === column[y]) continue;
+        msg[i] = column[y];
+        if (!instant && !pokeUntil[i]) setTarget(i, column[y], now);
+      }
+    }
+    if (instant) settle();
+  }
+
   function build() {
     const w = host.clientWidth;
     const h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     const aspect = w / h;
-    const nextCols = w >= 900 ? 122 : 57;
-    const visW = nextCols + 3;
-    const nextRows = Math.max(9, Math.min(64, Math.floor(visW / aspect - 2.5)));
-    const dist = visW / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * aspect);
+    let nextCols;
+    let nextRows;
+    let dist;
+    if (ticker) {
+      nextRows = 9;
+      const visH = nextRows + 1.4;
+      nextCols = Math.max(12, Math.floor(visH * aspect - 0.5));
+      dist = visH / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+    } else {
+      nextCols = w >= 900 ? 122 : 57;
+      const visW = nextCols + 3;
+      nextRows = Math.max(9, Math.min(64, Math.floor(visW / aspect - 2.5)));
+      dist = visW / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * aspect);
+    }
     camera.aspect = aspect;
     camera.position.set(0, 0, dist);
-    camera.near = dist * 0.5;
-    camera.far = dist * 2;
+    camera.near = dist * 0.4;
+    camera.far = dist * 2.5;
     camera.updateProjectionMatrix();
     dirty = true;
 
@@ -135,7 +186,9 @@ export function createFlipBoard(host, { messages, reduced = false }) {
     poked.length = 0;
     for (let i = 0; i < n; i++) place(i);
     mesh.instanceMatrix.needsUpdate = true;
-    if (started) show(current, performance.now(), true);
+    if (!started) return;
+    if (ticker) tick(performance.now(), true);
+    else show(current, performance.now(), true);
   }
 
   // ---- pointer: brush flips dots under the cursor, a click sends a ripple
@@ -144,7 +197,7 @@ export function createFlipBoard(host, { messages, reduced = false }) {
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   const hit = new THREE.Vector3();
   const inverse = new THREE.Matrix4();
-  const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+  const tilt = { x: 0, y: 0, tx: 0, ty: 0, lean: 0 };
   let last = null;
 
   function locate(e) {
@@ -167,7 +220,7 @@ export function createFlipBoard(host, { messages, reduced = false }) {
   }
 
   function brush(c, r, now) {
-    const radius = cols > 100 ? 2.3 : 1.6;
+    const radius = ticker ? 1.2 : cols > 100 ? 2.3 : 1.6;
     const reach = Math.ceil(radius);
     const cc = Math.round(c);
     const cr = Math.round(r);
@@ -183,7 +236,7 @@ export function createFlipBoard(host, { messages, reduced = false }) {
     const at = locate(e);
     if (!at) return;
     const now = performance.now();
-    if (!reduced) { tilt.tx = -ndc.y * 0.03; tilt.ty = ndc.x * 0.045; }
+    if (!reduced && !ticker) { tilt.tx = -ndc.y * 0.03; tilt.ty = ndc.x * 0.045; }
     if (last) {
       const span = Math.min(60, Math.ceil(Math.hypot(at.c - last.c, at.r - last.r)));
       for (let k = 1; k <= span; k++) {
@@ -219,15 +272,25 @@ export function createFlipBoard(host, { messages, reduced = false }) {
   canvas.addEventListener('pointerdown', onDown);
 
   // ---- loop
-  const duration = reduced ? 1 : FLIP_MS;
+  const duration = reduced ? 1 : ticker ? TICK_FLIP_MS : FLIP_MS;
   let raf = 0;
   let onScreen = true;
 
   function frame(now) {
     raf = 0;
+    if (!mesh) { schedule(); return; }
+
     if (!started) {
       started = true;
-      show(0, now, reduced);
+      lastTick = now;
+      if (ticker) tick(now, reduced);
+      else show(0, now, reduced);
+    } else if (ticker) {
+      if (!reduced && now - lastTick > TICK_MS) {
+        lastTick = now;
+        offset = (offset + 1) % strip.length;
+        tick(now, false);
+      }
     } else if (!reduced && now - lastShow > HOLD_MS) {
       show((current + 1) % messages.length, now, false);
     }
@@ -260,12 +323,16 @@ export function createFlipBoard(host, { messages, reduced = false }) {
     }
     if (moved) mesh.instanceMatrix.needsUpdate = true;
 
+    // The sign leans back as the page scrolls away from it.
+    const lean = scrollTilt && !reduced ? -Math.min(1, Math.max(0, window.scrollY / host.clientHeight)) * 0.62 : 0;
     const dx = tilt.tx - tilt.x;
     const dy = tilt.ty - tilt.y;
-    if (Math.abs(dx) > 1e-4 || Math.abs(dy) > 1e-4) {
+    if (Math.abs(dx) > 1e-4 || Math.abs(dy) > 1e-4 || lean !== tilt.lean) {
       tilt.x += dx * 0.08;
       tilt.y += dy * 0.08;
-      rig.rotation.set(tilt.x, tilt.y, 0);
+      tilt.lean = lean;
+      rig.rotation.set(tilt.x + lean, tilt.y, 0);
+      rig.position.z = lean * rows * 0.5;
       dirty = true;
     }
 

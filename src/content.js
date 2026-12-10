@@ -22,6 +22,10 @@ export const boardMessages = [
   ['10 YEARS', 'SHIPPING'],
 ];
 
+// Scrolls across the thin flip-dot strip under the intro.
+export const tickerText =
+  'REACT   NESTJS   POSTGRESQL   ELECTRON   TYPESCRIPT   NEXT.JS   DOCKER   GITHUB ACTIONS   PLAYWRIGHT   FIREBASE   LLM TOOL CALLING   ';
+
 const bosStack = 'React, Mantine, NestJS, TypeScript, PostgreSQL, Drizzle ORM, Electron, Docker, GitHub Actions';
 
 const en = {
@@ -36,6 +40,7 @@ const en = {
   hero: {
     boardHint: 'Move across the board to flip the dots. Click or tap for a ripple.',
     role: 'Full stack developer',
+    status: 'Available to start immediately',
     lead: 'Ten years of shipping complete products: web apps, REST APIs, desktop apps and real-time dashboards. I work across the whole stack, from the interface and the API to database design, security, CI/CD and deployment.',
     now: 'Right now I am the sole developer of BOS, a back-office and point-of-sale platform for gas stations. I use AI coding agents every day, and I build LLM features into production systems.',
     email: 'Email me',
@@ -46,7 +51,6 @@ const en = {
       ['Based in', 'Chonburi, Thailand'],
       ['Experience', '10 years'],
       ['Current role', 'Full Stack Developer, KGH Logistics and Supply'],
-      ['Start date', 'Available immediately'],
     ],
   },
   bos: {
@@ -65,6 +69,20 @@ const en = {
       { value: 40, plus: true, label: 'schema migrations' },
       { value: 70, plus: true, label: 'test files' },
     ],
+    mock: {
+      caption: 'An illustration with sample data. The real BOS screens are private.',
+      window: 'BOS back office',
+      alertsTitle: 'Needs attention',
+      alerts: [['Tank 2 diesel is low', '18%'], ['Meter and tank differ', '+42 L'], ['Credit limit almost reached', '92%']],
+      tanksTitle: 'Tanks',
+      tanks: ['Diesel', 'G95', 'G91', 'E20'],
+      salesTitle: 'Sales today',
+      total: 'Total',
+      pay: 'Take payment',
+      offline: 'Offline, 3 sales queued',
+      syncing: 'Syncing',
+      synced: 'Synced',
+    },
     archTitle: 'How it fits together',
     arch: {
       web: ['Back-office web app', 'React and Mantine. Thai and English, light and dark themes.'],
@@ -127,15 +145,16 @@ const en = {
   },
   experience: {
     title: 'Experience',
+    nowLabel: 'Now',
     jobs: [
       {
-        years: '2026 to now',
+        years: '2026 to now', now: true,
         role: 'Full Stack Developer',
         org: 'KGH Logistics and Supply Co., Ltd., Thailand',
         text: 'Sole developer of the company’s fuel-station software, responsible for the full lifecycle: requirements, UI/UX, backend and database, testing, CI/CD, deployment and production support.',
       },
       {
-        years: '2020 to now',
+        years: '2020 to now', now: true,
         role: 'Freelance Full Stack Developer',
         org: 'Self-employed, Chonburi (remote)',
         text: 'Build and maintain the SPS Property website and admin system with React and Firebase. Integrated Facebook Messenger and an AI chatbot that answers customer inquiries.',
@@ -212,6 +231,7 @@ const th = {
   hero: {
     boardHint: 'เลื่อนผ่านป้ายเพื่อพลิกจุด คลิกหรือแตะเพื่อส่งคลื่น',
     role: 'นักพัฒนาซอฟต์แวร์ Full Stack',
+    status: 'พร้อมเริ่มงานทันที',
     lead: 'ประสบการณ์ 10 ปีในการออกแบบและพัฒนาผลิตภัณฑ์แบบครบวงจร ทั้งเว็บแอปพลิเคชัน REST API แอปเดสก์ท็อป และแดชบอร์ดแบบเรียลไทม์ ดูแลได้ทุกส่วน ตั้งแต่หน้าจอและ API ไปจนถึงการออกแบบฐานข้อมูล ความปลอดภัย CI/CD และการนำระบบขึ้นใช้งาน',
     now: 'ปัจจุบันเป็นนักพัฒนาเพียงคนเดียวของ BOS แพลตฟอร์มระบบหลังบ้านและ POS สำหรับสถานีบริการน้ำมัน ใช้ AI coding agent ทุกวัน และนำ LLM มาสร้างฟีเจอร์ในระบบที่ใช้งานจริง',
     email: 'ส่งอีเมล',
@@ -222,7 +242,6 @@ const th = {
       ['ที่อยู่', 'ชลบุรี ประเทศไทย'],
       ['ประสบการณ์', '10 ปี'],
       ['ตำแหน่งปัจจุบัน', 'Full Stack Developer ที่ KGH Logistics and Supply'],
-      ['วันเริ่มงาน', 'พร้อมเริ่มงานทันที'],
     ],
   },
   bos: {
@@ -241,6 +260,20 @@ const th = {
       { value: 40, plus: true, label: 'schema migration' },
       { value: 70, plus: true, label: 'ไฟล์เทสต์' },
     ],
+    mock: {
+      caption: 'ภาพประกอบจากข้อมูลสมมติ หน้าจอจริงของ BOS ไม่เปิดเผย',
+      window: 'ระบบหลังบ้าน BOS',
+      alertsTitle: 'ต้องดูก่อน',
+      alerts: [['ถัง 2 ดีเซลเหลือน้อย', '18%'], ['มิเตอร์กับถังไม่ตรงกัน', '+42 ล.'], ['วงเงินลูกค้าใกล้เต็ม', '92%']],
+      tanksTitle: 'ถังน้ำมัน',
+      tanks: ['ดีเซล', 'G95', 'G91', 'E20'],
+      salesTitle: 'ยอดขายวันนี้',
+      total: 'ยอดรวม',
+      pay: 'รับชำระ',
+      offline: 'ออฟไลน์ รอซิงก์ 3 รายการ',
+      syncing: 'กำลังซิงก์',
+      synced: 'ซิงก์แล้ว',
+    },
     archTitle: 'โครงสร้างของระบบ',
     arch: {
       web: ['เว็บระบบหลังบ้าน', 'React และ Mantine รองรับภาษาไทยและอังกฤษ ธีมสว่างและมืด'],
@@ -303,15 +336,16 @@ const th = {
   },
   experience: {
     title: 'ประสบการณ์ทำงาน',
+    nowLabel: 'ปัจจุบัน',
     jobs: [
       {
-        years: '2569 ถึงปัจจุบัน',
+        years: '2569 ถึงปัจจุบัน', now: true,
         role: 'Full Stack Developer',
         org: 'บริษัท เคจีเอช โลจิสติกส์ แอนด์ ซัพพลาย จำกัด',
         text: 'นักพัฒนาหลักเพียงคนเดียวของระบบสถานีบริการน้ำมันของบริษัท รับผิดชอบครบทุกขั้นตอน ตั้งแต่เก็บความต้องการ ออกแบบ UI/UX พัฒนา backend และฐานข้อมูล ทดสอบ CI/CD นำระบบขึ้นใช้งาน และดูแลระบบจริง',
       },
       {
-        years: '2563 ถึงปัจจุบัน',
+        years: '2563 ถึงปัจจุบัน', now: true,
         role: 'Freelance Full Stack Developer',
         org: 'ทำงานอิสระ ชลบุรี (ทางไกล)',
         text: 'พัฒนาและดูแลเว็บไซต์ SPS Property และระบบหลังบ้านด้วย React และ Firebase เชื่อมต่อ Facebook Messenger และแชตบอต AI ตอบคำถามลูกค้า',

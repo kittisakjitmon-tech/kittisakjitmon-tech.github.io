@@ -15,6 +15,8 @@ function whenSeen(el, fn, threshold, disposers) {
   disposers.push(() => io.disconnect());
 }
 
+const money = (value) => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 export function initMotion(root, c, { reduced, first }) {
   const disposers = [];
   const track = (anim) => {
@@ -93,6 +95,94 @@ export function initMotion(root, c, { reduced, first }) {
     track(animate(chars, { translateY: '0%', duration: 950, delay: stagger(30, { start: 650 }), ease: 'outExpo' }));
     track(animate(rise, { opacity: 1, translateY: 0, duration: 720, delay: stagger(95, { start: 1150 }), ease: 'outCubic' }));
   }
+
+  // ---- groups of cards and chips arrive one after another
+  root.querySelectorAll('[data-stagger]').forEach((group) => {
+    const items = [...group.children];
+    utils.set(items, { opacity: 0, translateY: 26 });
+    whenSeen(
+      group,
+      () => {
+        track(
+          animate(items, {
+            opacity: 1,
+            translateY: 0,
+            duration: 720,
+            delay: stagger(75),
+            ease: 'outCubic',
+            // Hand the transform back to CSS so the hover lift still works.
+            onComplete: () => items.forEach((el) => { el.style.transform = ''; el.style.opacity = ''; }),
+          }),
+        );
+      },
+      0.12,
+      disposers,
+    );
+  });
+
+  root.querySelectorAll('.tl-item').forEach((item) => {
+    const parts = item.querySelectorAll('.tl-when, .tl-body');
+    utils.set(parts, { opacity: 0, translateX: -18 });
+    whenSeen(
+      item,
+      () => { track(animate(parts, { opacity: 1, translateX: 0, duration: 680, delay: stagger(90), ease: 'outCubic' })); },
+      0.35,
+      disposers,
+    );
+  });
+
+  // ---- BOS illustration: tanks fill, bars grow, the POS rings up a sale
+  const mock = root.querySelector('[data-mock]');
+  const liquids = mock.querySelectorAll('.tank-glass i');
+  const bars = mock.querySelectorAll('.bars i');
+  const alerts = mock.querySelectorAll('.dash-alerts li');
+  const total = mock.querySelector('[data-pos-total]');
+  const posStatus = mock.querySelector('[data-pos-status]');
+  const posLabel = posStatus.querySelector('span');
+  const win = mock.querySelector('.win');
+  const pos = mock.querySelector('.pos');
+  utils.set(liquids, { scaleY: 0 });
+  utils.set(bars, { scaleY: 0 });
+  utils.set(alerts, { opacity: 0, translateX: -14 });
+  utils.set(win, { opacity: 0, translateY: 40 });
+  utils.set(pos, { opacity: 0, translateY: 70 });
+  total.textContent = money(0);
+
+  let posTimer = 0;
+  disposers.push(() => clearTimeout(posTimer));
+  function setPos(state, next, wait) {
+    posStatus.dataset.state = state;
+    posLabel.textContent = posStatus.dataset[state];
+    posTimer = setTimeout(next, wait);
+  }
+  // Offline first: sales queue up, then sync when the connection is back.
+  const goOffline = () => setPos('offline', goSync, 2600);
+  const goSync = () => setPos('sync', goOk, 1300);
+  const goOk = () => setPos('ok', goOffline, 3200);
+
+  whenSeen(
+    mock,
+    () => {
+      track(animate(win, { opacity: 1, translateY: 0, duration: 900, ease: 'outExpo' }));
+      track(animate(pos, { opacity: 1, translateY: 0, duration: 1000, delay: 220, ease: 'outExpo' }));
+      track(animate(alerts, { opacity: 1, translateX: 0, duration: 520, delay: stagger(130, { start: 500 }), ease: 'outCubic' }));
+      track(animate(liquids, { scaleY: 1, duration: 1500, delay: stagger(140, { start: 600 }), ease: 'outBack' }));
+      track(animate(bars, { scaleY: 1, duration: 800, delay: stagger(45, { start: 700 }), ease: 'outCubic' }));
+      const counter = { value: 0 };
+      track(
+        animate(counter, {
+          value: 1250,
+          duration: 2600,
+          delay: 900,
+          ease: 'outCubic',
+          onUpdate: () => { total.textContent = money(counter.value); },
+        }),
+      );
+      goOffline();
+    },
+    0.3,
+    disposers,
+  );
 
   // ---- totalizer wheels roll to their numbers
   const meters = root.querySelector('[data-meters]');

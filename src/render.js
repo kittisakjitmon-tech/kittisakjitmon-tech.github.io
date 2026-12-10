@@ -5,6 +5,22 @@ const esc = (value) =>
 
 const ext = (href) => `href="${esc(href)}" target="_blank" rel="noopener"`;
 
+const icon = (paths) =>
+  `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+// One icon per "What I built" card, in the same order as the copy.
+const BUILT_ICONS = [
+  icon('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'),
+  icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14v3M12 12v5M16 15v2"/>'),
+  icon('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>'),
+  icon('<path d="M4 6h16M4 12h9M4 18h6"/><path d="M15 17l2.5 2.5L22 15"/>'),
+  icon('<path d="M4 5h16v11H9l-5 4V5z"/><path d="M12 8v5M9.5 10.5h5"/>'),
+  icon('<path d="M4 10v4h3l7 4V6l-7 4H4z"/><path d="M17.5 9a4 4 0 010 6"/>'),
+];
+
+// Nozzle colours, the way grades are colour-coded at the pump.
+const FUELS = ['#1443c4', '#e8752a', '#2e9e5b', '#f5c812'];
+
 // Pump-totalizer wheels. Each wheel holds 0-9 twice so it can roll a full turn.
 // The inline transform is the resting position, so the number is right even without JS.
 function wheels(value) {
@@ -33,6 +49,7 @@ function intro(c) {
       <div class="intro-main">
         <h1 class="name" aria-label="Kittisak Jitmon"><span aria-hidden="true">${name}</span></h1>
         <p class="role" data-rise>${esc(h.role)}</p>
+        <p class="status" data-rise><i aria-hidden="true"></i>${esc(h.status)}</p>
         <p class="lead" data-rise>${esc(h.lead)}</p>
         <p class="lead lead--quiet" data-rise>${esc(h.now)}</p>
         <div class="actions" data-rise>
@@ -42,13 +59,63 @@ function intro(c) {
         </div>
       </div>
       <aside class="intro-side" data-rise>
-        <img class="portrait" src="kittisak.jpg" width="720" height="720" alt="${esc(h.photoAlt)}" />
+        <div class="portrait-wrap">
+          <img class="portrait" src="kittisak.jpg" width="720" height="720" alt="${esc(h.photoAlt)}" />
+        </div>
         <dl class="facts">
           ${h.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
         </dl>
       </aside>
     </div>
-  </section>`;
+  </section>
+  <div data-ticker-slot></div>`;
+}
+
+// A drawn stand-in for the product: BOS screens are private, so this is an
+// illustration with sample data, and the caption says so.
+function mock(m) {
+  const levels = [18, 64, 47, 81];
+  const bars = [22, 30, 41, 55, 48, 62, 78, 96, 84, 70, 58, 44];
+  return `
+      <figure class="mock">
+        <div class="mock-stage" data-mock aria-hidden="true">
+          <div class="win">
+            <div class="win-bar"><i></i><i></i><i></i><span>${esc(m.window)}</span></div>
+            <div class="win-body">
+              <div class="dash-side"><b></b><b></b><b></b><b></b><b></b></div>
+              <div class="dash-main">
+                <div class="dash-card dash-alerts">
+                  <h5>${esc(m.alertsTitle)}</h5>
+                  <ul>${m.alerts.map(([label, value]) => `<li><span>${esc(label)}</span><b>${esc(value)}</b></li>`).join('')}</ul>
+                </div>
+                <div class="dash-card dash-tanks">
+                  <h5>${esc(m.tanksTitle)}</h5>
+                  <div class="tanks">
+                    ${m.tanks
+                      .map(
+                        (name, i) =>
+                          `<div class="tank${levels[i] < 25 ? ' is-low' : ''}"><div class="tank-glass"><i style="height:${levels[i]}%;background:${FUELS[i]}"></i></div><span>${esc(name)}</span></div>`,
+                      )
+                      .join('')}
+                  </div>
+                </div>
+                <div class="dash-card dash-sales">
+                  <h5>${esc(m.salesTitle)}</h5>
+                  <div class="bars">${bars.map((h) => `<i${h > 90 ? ' class="is-peak"' : ''} style="height:${h}%"></i>`).join('')}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pos">
+            <div class="pos-status" data-pos-status data-state="ok" data-offline="${esc(m.offline)}" data-sync="${esc(m.syncing)}" data-ok="${esc(m.synced)}"><i></i><span>${esc(m.synced)}</span></div>
+            <div class="pos-grades">${m.tanks.map((name, i) => `<span style="background:${FUELS[i]}${i === 3 ? ';color:#14161a' : ''}">${esc(name)}</span>`).join('')}</div>
+            <div class="pos-read"><span>${esc(m.total)}</span><b data-pos-total>1,250.00</b></div>
+            <div class="pos-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0, 'C'].map((k) => `<span>${k}</span>`).join('')}</div>
+            <div class="pos-pay">${esc(m.pay)}</div>
+          </div>
+        </div>
+        <figcaption class="note">${esc(m.caption)}</figcaption>
+      </figure>`;
 }
 
 function bos(c) {
@@ -63,6 +130,8 @@ function bos(c) {
           ${b.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
         </dl>
       </div>
+
+      ${mock(b.mock)}
 
       <ul class="meters" data-meters>
         ${b.meters
@@ -88,9 +157,14 @@ function bos(c) {
       </div>
 
       <h3 class="sub">${esc(b.builtTitle)}</h3>
-      <dl class="rows">
-        ${b.built.map(([k, v]) => `<div class="row"><dt class="row-key row-key--strong">${esc(k)}</dt><dd class="row-body">${esc(v)}</dd></div>`).join('')}
-      </dl>
+      <ul class="cards" data-stagger>
+        ${b.built
+          .map(
+            ([title, text], i) =>
+              `<li class="card"><span class="card-icon">${BUILT_ICONS[i]}</span><h4>${esc(title)}</h4><p>${esc(text)}</p></li>`,
+          )
+          .join('')}
+      </ul>
 
       <h3 class="sub">${esc(b.pipeTitle)}</h3>
       <p class="lead lead--narrow">${esc(b.pipeIntro)}</p>
@@ -120,25 +194,21 @@ function bos(c) {
 function more(c) {
   const m = c.more;
   return `
-  <section id="more" class="band">
+  <section id="more" class="band band--dots">
     <div class="wrap">
       <h2>${esc(m.title)}</h2>
-      <div class="rows">
+      <div class="projects" data-stagger>
         ${m.projects
           .map(
             (p) => `
-        <article class="row">
-          <div class="row-key">
-            <h3>${esc(p.name)}</h3>
-            <p>${esc(p.kind)}</p>
-          </div>
-          <div class="row-body">
-            <p>${esc(p.text)}</p>
-            <p class="quiet">${esc(m.stackLabel)}: ${esc(p.stack)}</p>
-            <ul class="inline-links">
-              ${p.links.map(([label, href]) => `<li><a ${ext(href)}>${esc(label)}</a></li>`).join('')}
-            </ul>
-          </div>
+        <article class="project">
+          <h3>${esc(p.name)}</h3>
+          <p class="project-kind">${esc(p.kind)}</p>
+          <p>${esc(p.text)}</p>
+          <ul class="chips">${splitList(p.stack).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+          <ul class="inline-links">
+            ${p.links.map(([label, href]) => `<li><a ${ext(href)}>${esc(label)}</a></li>`).join('')}
+          </ul>
         </article>`,
           )
           .join('')}
@@ -149,10 +219,13 @@ function more(c) {
 
 function experience(c) {
   const e = c.experience;
-  const job = (j) => `
-        <li class="row">
-          <p class="row-key">${esc(j.years)}</p>
-          <div class="row-body">
+  const item = (j, badge) => `
+        <li class="tl-item${j.now ? ' is-now' : ''}">
+          <div class="tl-when">
+            <p class="tl-years">${esc(j.years)}</p>
+            ${badge ? `<p class="tl-badge${j.now ? ' tl-badge--now' : ''}">${esc(badge)}</p>` : ''}
+          </div>
+          <div class="tl-body">
             <h3>${esc(j.role)}</h3>
             <p class="quiet">${esc(j.org)}</p>
             ${j.text ? `<p>${esc(j.text)}</p>` : ''}
@@ -162,22 +235,32 @@ function experience(c) {
   <section id="experience" class="band band--surface">
     <div class="wrap">
       <h2>${esc(e.title)}</h2>
-      <ol class="rows">${e.jobs.map(job).join('')}</ol>
-      <h3 class="sub">${esc(e.eduTitle)}</h3>
-      <ol class="rows">${job(e.edu)}</ol>
+      <ol class="timeline" data-timeline>
+        <li class="tl-rail" aria-hidden="true"><b></b></li>
+        ${e.jobs.map((j) => item(j, j.now ? e.nowLabel : '')).join('')}
+        ${item(e.edu, e.eduTitle)}
+      </ol>
     </div>
   </section>`;
 }
 
+// Split "a, b (c, d), e" on the commas that are not inside brackets.
+const splitList = (text) => text.split(/,\s*(?![^()]*\))/);
+
 function skills(c) {
   const s = c.skills;
   return `
-  <section id="skills" class="band">
+  <section id="skills" class="band band--dots">
     <div class="wrap">
       <h2>${esc(s.title)}</h2>
-      <dl class="rows">
-        ${s.groups.map(([k, v]) => `<div class="row"><dt class="row-key row-key--strong">${esc(k)}</dt><dd class="row-body">${esc(v)}</dd></div>`).join('')}
-      </dl>
+      <div class="skill-grid" data-stagger>
+        ${s.groups
+          .map(
+            ([title, list]) =>
+              `<section class="skill"><h3>${esc(title)}</h3><ul class="chips">${splitList(list).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`,
+          )
+          .join('')}
+      </div>
     </div>
   </section>`;
 }
