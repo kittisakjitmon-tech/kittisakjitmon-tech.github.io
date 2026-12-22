@@ -86,6 +86,11 @@
 .post:hover .post-title { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 4px; text-underline-offset: 0.18em; }
 .post-desc { margin-top: 6px; font-size: 15.5px; line-height: 1.65; color: var(--muted); max-width: 40em; }
 
+/* The last project is as tall as the sign, so the sign is still whole while it is read. */
+@media (min-width: 900px) {
+  .is-live .beat:last-child { min-height: calc(100vh - 58px); min-height: calc(100svh - 58px); }
+}
+
 @media (max-width: 899px) {
   .show-head { grid-template-columns: minmax(0, 1fr); }
   .is-live.show-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
