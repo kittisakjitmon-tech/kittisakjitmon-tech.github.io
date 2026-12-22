@@ -1,0 +1,60 @@
+/* Both languages are in the page; the one that was not picked is hidden. */
+html[lang='th'] [data-l='en'], html[lang='en'] [data-l='th'] { display: none; }
+.post > .l { display: flex; flex-direction: column; }
+html[lang='th'] .post > [data-l='en'], html[lang='en'] .post > [data-l='th'] { display: none; }
+
+.top-nav a.is-here { color: var(--yellow); }
+
+.blog-board { height: clamp(150px, 21vw, 320px); background: var(--asphalt); }
+.blog-board canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+.blog-list { padding-top: clamp(44px, 5vw, 76px); }
+.blog-title { font: 700 clamp(38px, 5.6vw, 76px)/1.1 var(--display); letter-spacing: -0.03em; }
+:lang(th) .blog-title, .blog-title:lang(th) { line-height: 1.3; letter-spacing: -0.01em; }
+.blog-list .lead { margin-top: 12px; }
+/* One lead story, then an uneven grid, so the page does not read as a table. */
+.posts--all .post:nth-child(4), .posts--all .post:nth-child(5) { grid-column: span 6; }
+.posts--all .post:nth-child(6) { grid-column: span 5; }
+.posts--all .post:nth-child(7) { grid-column: span 7; }
+.posts--next .post { grid-column: span 6; }
+
+.article-top { background: linear-gradient(var(--asphalt) 0 0) top / 100% calc(100% - clamp(28px, 5vw, 72px)) no-repeat, var(--bg); color: var(--on-asphalt); }
+.article-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(28px, 4vw, 60px); align-items: end; padding-top: clamp(28px, 4vw, 56px); }
+.article-title { align-self: center; padding-bottom: clamp(28px, 5vw, 72px); }
+.crumb { margin-bottom: 22px; font-weight: 500; }
+.crumb a { color: var(--on-asphalt); }
+.article-title h1 { font: 700 clamp(32px, 3.7vw, 54px)/1.12 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+.article-title [lang='th'] h1 { line-height: 1.36; letter-spacing: -0.01em; }
+.article-meta { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 18px; color: var(--on-asphalt-muted); font-size: 15.5px; }
+.article-top :focus-visible { outline-color: var(--yellow); }
+.article-cover .cover { border-radius: 18px; }
+.article-body { padding-block: clamp(36px, 5vw, 64px) clamp(64px, 8vw, 112px); }
+.article-body > .l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr); }
+html[lang='th'] .article-body > [data-l='en'], html[lang='en'] .article-body > [data-l='th'] { display: none; }
+.article-body > .l > * { grid-column: 2; }
+.article-body p { margin-top: 18px; }
+.article-body > .l > p:first-child { margin-top: 0; font-size: 1.18em; }
+.article-body h2 { margin-top: 52px; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.25; }
+.article-body [lang='th'] h2 { line-height: 1.5; }
+.article-body h2::before { width: 34px; height: 8px; margin-bottom: 14px; }
+.article-body h2 + p { margin-top: 10px; }
+.article-body figure { grid-column: 1 / -1; justify-self: center; width: min(100%, 1000px); margin: 44px 0 26px; }
+.article-body figcaption { margin-top: 12px; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.article-note { margin-top: 48px !important; padding: 16px 20px; border-radius: 12px; background: var(--surface); font-size: 15px; }
+.zoom-open { appearance: none; display: block; width: 100%; padding: 0; border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; background: none; cursor: zoom-in; transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.3s; }
+.zoom-open:hover { transform: translate(-6px, -6px); box-shadow: 10px 10px 0 var(--yellow); }
+.zoom-open img { width: 100%; }
+.zoom { width: min(96vw, 1440px); max-width: none; max-height: 96vh; padding: 0; border: 0; border-radius: 12px; background: none; }
+.zoom::backdrop { background: rgba(14, 16, 18, 0.88); }
+.zoom button { appearance: none; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-out; }
+.zoom img { width: 100%; max-height: 94vh; object-fit: contain; }
+
+@media (max-width: 899px) {
+  .article-head { grid-template-columns: minmax(0, 1fr); }
+  .article-title { padding-bottom: 0; }
+  .crumb { margin-bottom: 14px; }
+  .posts--all .post:nth-child(n + 4) { grid-column: span 6; }
+}
+@media (max-width: 599px) {
+  .posts--all .post:nth-child(n), .posts--next .post { grid-column: 1 / -1; }
+  .article-body figure { margin-inline: calc(var(--gutter) * -0.5); width: calc(100% + var(--gutter)); }
+}

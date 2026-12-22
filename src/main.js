@@ -1,53 +1,39 @@
-import '@fontsource/bai-jamjuree/600.css';
-import '@fontsource/bai-jamjuree/700.css';
-import '@fontsource/ibm-plex-sans-thai-looped/400.css';
-import '@fontsource/ibm-plex-sans-thai-looped/500.css';
-import '@fontsource/ibm-plex-sans-thai-looped/600.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+import './fonts.js';
 import './styles.css';
+import './show.css';
+import './blog/covers.css';
 
 import { content, boardMessages, tickerText } from './content.js';
 import { renderPage, renderFooter } from './render.js';
 import { initMotion } from './motion.js';
+import { createShowcase } from './showcase.js';
+import { initChrome, paintChrome, paintScroll, pageLang, reduced } from './chrome.js';
 
-const root = document.documentElement;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const store = {
-  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode */ } },
-};
-
-let lang = root.lang === 'th' ? 'th' : 'en';
 let cleanup = null;
 let first = true;
 
-// The ticker owns a WebGL canvas, so it is created once and moved back into
-// place whenever the page text is re-rendered for another language.
+// The ticker and the screenshot wall own WebGL canvases, so each is created
+// once and moved back into place whenever the text is re-rendered.
 const tickerEl = document.createElement('div');
 tickerEl.className = 'ticker';
 tickerEl.setAttribute('aria-hidden', 'true');
-
-function paintChrome(c) {
-  document.title = c.meta.title;
-  document.querySelector('.skip').textContent = c.meta.skip;
-  document.querySelectorAll('[data-nav]').forEach((a) => { a.textContent = c.nav[a.dataset.nav]; });
-  document.querySelector('.board-hint').textContent = c.hero.boardHint;
-  document.querySelector('.lang').setAttribute('aria-label', c.meta.langLabel);
-  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  const dark = root.dataset.theme === 'dark';
-  document.querySelector('.theme').setAttribute('aria-label', dark ? c.meta.themeToLight : c.meta.themeToDark);
-}
+const wallEl = document.createElement('div');
+wallEl.className = 'wall';
+wallEl.setAttribute('role', 'img');
+const showcase = createShowcase({ lang: pageLang(), enabled: !reduced });
 
 function paint() {
+  const lang = pageLang();
   const c = content[lang];
-  root.lang = lang;
   if (cleanup) cleanup();
+  document.title = c.meta.title;
   document.querySelector('#main').innerHTML = renderPage(c, lang);
   document.querySelector('[data-ticker-slot]').replaceWith(tickerEl);
+  document.querySelector('[data-wall-slot]').replaceWith(wallEl);
   document.querySelector('#foot').innerHTML = renderFooter(c);
+  document.querySelector('.board-hint').textContent = c.hero.boardHint;
   paintChrome(c);
+  showcase.mount(document.querySelector('[data-show]'), lang);
   cleanup = initMotion(document, c, { reduced, first });
   first = false;
   onScroll();
@@ -59,8 +45,7 @@ function onScroll() {
   if (scrollRaf) return;
   scrollRaf = requestAnimationFrame(() => {
     scrollRaf = 0;
-    const max = root.scrollHeight - window.innerHeight;
-    root.style.setProperty('--scroll', max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : '0');
+    paintScroll();
     const timeline = document.querySelector('[data-timeline]');
     if (timeline && !reduced) {
       const box = timeline.getBoundingClientRect();
@@ -72,22 +57,10 @@ function onScroll() {
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
 
-document.querySelectorAll('[data-lang]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    if (btn.dataset.lang === lang) return;
-    lang = btn.dataset.lang;
-    store.set('kj-lang', lang);
-    paint();
-  });
-});
-
-document.querySelector('.theme').addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  store.set('kj-theme', root.dataset.theme);
-  paintChrome(content[lang]);
-});
-
+initChrome({ onLang: paint, onTheme: () => paintChrome(content[pageLang()]) });
 paint();
+// The sections are written by this script, so a link such as #work-bcp is followed here.
+if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
 // three.js is the heavy part, so it loads after the text is on screen.
 const board = document.querySelector('#board');
@@ -101,3 +74,17 @@ import('./board/flipboard.js')
     board.classList.add('no-webgl');
     tickerEl.hidden = true;
   });
+
+// The wall starts when the Work section is near. With reduced motion it never
+// does, and the section keeps its ordinary pictures.
+if (!reduced) {
+  const near = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      showcase.start(wallEl).catch(showcase.stop);
+    },
+    { rootMargin: '900px' },
+  );
+  near.observe(wallEl);
+}

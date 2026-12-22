@@ -1,0 +1,73 @@
+/* Covers: 16:9, each with its own layout. 1cqw is 1% of the cover's width. */
+.cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; container-type: inline-size; font-family: var(--display); font-weight: 700; color: #14161a; }
+.cover p { margin: 0; }
+.cover img { max-width: none; }
+
+/* 1. offline POS: a slab of type over a tilted screen, and a pulled plug */
+.cover--pos-offline { background: #f5c812; }
+.cv-pos-shot { position: absolute; left: 41%; top: 9%; width: 74%; border-radius: 1.4cqw; border: 1cqw solid #14161a; transform: rotate(-7deg); transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.post:hover .cv-pos-shot { transform: rotate(-3deg) translate(-2%, -2%); }
+.cv-pos-a, .cv-pos-b { position: absolute; left: 4.5%; white-space: nowrap; line-height: 1.3; }
+.cv-pos-a { top: 13%; padding: 0.4cqw 2.6cqw 1cqw; background: #14161a; color: #fff; font-size: 11.5cqw; transform: rotate(-3deg); }
+.cv-pos-b { top: 42%; padding: 0.2cqw 2.2cqw 1cqw; background: #fff; font-size: 9cqw; transform: rotate(-3deg); }
+:lang(en) .cv-pos-a { font-size: 8.6cqw; } :lang(en) .cv-pos-b { font-size: 8.6cqw; top: 38%; }
+.cv-pos-plug { position: absolute; left: -2%; bottom: 5%; width: 52%; }
+.cv-pos-tag { position: absolute; right: 4%; bottom: 7%; display: flex; align-items: center; gap: 1.2cqw; padding: 0.8cqw 2.4cqw; border-radius: 99px; background: #1443c4; color: #fff; font-size: 4cqw; line-height: 1.6; }
+.cv-pos-tag i { width: 2cqw; height: 2cqw; border-radius: 50%; background: #f5c812; }
+
+/* 2. orders: four slips on one rail */
+.cover--orders-one-screen { background: #bfe3d3; }
+.cv-ord-rail { position: absolute; inset: 9% 0 auto; height: 4%; background: #14161a; }
+.cv-ord-row { position: absolute; inset: 11% 4% auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; align-items: start; }
+.cv-ord-slip { padding: 0 1.6cqw 5cqw; background: #fff; transform-origin: 50% 0; rotate: calc((var(--i) - 1.5) * 1.6deg); transition: rotate 0.4s cubic-bezier(0.3, 1.8, 0.5, 1); clip-path: polygon(0 0, 100% 0, 100% 96%, 90% 100%, 80% 96%, 70% 100%, 60% 96%, 50% 100%, 40% 96%, 30% 100%, 20% 96%, 10% 100%, 0 96%); }
+.cv-ord-slip:nth-child(2) { padding-bottom: 10cqw; } .cv-ord-slip:nth-child(3) { padding-bottom: 2cqw; } .cv-ord-slip:nth-child(4) { padding-bottom: 8cqw; }
+.post:hover .cv-ord-slip { rotate: calc((1.5 - var(--i)) * 3deg); }
+.cv-ord-slip b { display: block; margin-inline: -1.6cqw; padding: 1.4cqw 0; background: var(--c); color: #fff; font-size: 3.5cqw; line-height: 1.5; text-align: center; white-space: nowrap; }
+.cv-ord-slip i { display: block; height: 1.3cqw; margin-top: 2cqw; border-radius: 1cqw; background: #cfd3d6; }
+.cv-ord-slip i:nth-of-type(2) { width: 70%; } .cv-ord-slip i:nth-of-type(3) { width: 45%; background: var(--c); }
+.cv-ord-text { position: absolute; left: 4%; right: 4%; bottom: 3%; display: flex; align-items: baseline; justify-content: space-between; line-height: 1.35; white-space: nowrap; }
+.cv-ord-text span:first-child { font-size: 8.8cqw; } .cv-ord-text span:last-child { font-size: 12cqw; }
+
+/* 3. colours: a wall of panels with the words set into it */
+.cv-bcp-wall { position: absolute; inset: 0; display: grid; grid-template: repeat(5, 1fr) / repeat(8, 1fr); gap: 0.7cqw; background: #14161a; }
+.cv-bcp-wall i { transition: filter 0.3s, transform 0.5s; }
+.post:hover .cv-bcp-wall i:nth-child(3n) { transform: rotateY(180deg); filter: hue-rotate(150deg); }
+.cv-bcp-text { position: absolute; left: 12.7%; top: 20.4%; display: grid; }
+.cv-bcp-text span { justify-self: start; height: 11cqw; padding-inline: 2.4cqw; background: #fff; font-size: 8.4cqw; line-height: 10.4cqw; white-space: nowrap; }
+.cv-bcp-text span:nth-child(2) { margin-left: 12.6cqw; background: #14161a; color: #f5c812; }
+.cv-bcp-text span:nth-child(3) { margin-left: 25.1cqw; }
+
+/* 4. back office: alerts take the whole top, the title sits under them */
+.cover--back-office { background: #17191c; color: #fff; }
+.cv-off-list { position: absolute; inset: 6% -3% auto 5%; display: grid; gap: 1.3cqw; }
+.cv-off-list li { padding: 0.7cqw 3cqw 1cqw 8cqw; background: #fff; color: #14161a; font-size: 4.9cqw; line-height: 1.5; white-space: nowrap; border-left: 3.4cqw solid var(--c); border-radius: 1cqw 0 0 1cqw; position: relative; transition: translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.cv-off-list li::before { content: '!'; position: absolute; left: 2.4cqw; top: 50%; translate: 0 -50%; width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: var(--c); color: #fff; font-size: 3.4cqw; line-height: 4.4cqw; text-align: center; }
+.cv-off-list li:nth-child(2) { margin-left: 5cqw; } .cv-off-list li:nth-child(3) { margin-left: 10cqw; }
+.post:hover .cv-off-list li { translate: -3cqw 0; } .post:hover .cv-off-list li:nth-child(2) { translate: -6cqw 0; } .post:hover .cv-off-list li:nth-child(3) { translate: -9cqw 0; }
+.cv-off-text { position: absolute; left: 5%; bottom: 2%; font-size: 11cqw; line-height: 1.4; white-space: nowrap; color: #ff5a4f; }
+
+/* 5. map: the live map fills one side, a giant pin stands on the seam */
+.cover--sps-property { background: #1e3a8a; color: #fff; }
+.cv-sps-map { position: absolute; right: 0; top: -14%; width: 50%; transition: scale 0.6s; }
+.post:hover .cv-sps-map { scale: 1.12; }
+.cv-sps-text { position: absolute; left: 5%; top: 14%; display: grid; font-size: 10.4cqw; line-height: 1.35; white-space: nowrap; }
+.cv-sps-text span:last-child { color: #f5c812; font-size: 7.6cqw; }
+:lang(en) .cv-sps-text { font-size: 7.4cqw; } :lang(en) .cv-sps-text span:last-child { font-size: 7.4cqw; }
+.cv-sps-pin { position: absolute; left: 41%; bottom: 5%; width: 19%; transition: translate 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.post:hover .cv-sps-pin { translate: 0 -5cqw; }
+
+/* 6. logo: centred, with the words either side of it */
+.cover--bpm-creative { background: #eceaff; color: #16123f; }
+.cv-bpm-logo { position: absolute; left: 24%; top: 47%; width: 36%; translate: 0 -50%; transition: rotate 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.post:hover .cv-bpm-logo { rotate: 16deg; }
+.cv-bpm-a, .cv-bpm-b { position: absolute; font-size: 9cqw; line-height: 1.4; white-space: nowrap; }
+.cv-bpm-a { left: 4%; top: 6%; } .cv-bpm-b { right: 4%; bottom: 5%; }
+:lang(en) .cv-bpm-a { font-size: 6.6cqw; } :lang(en) .cv-bpm-b { font-size: 7.6cqw; }
+.cv-bpm-turn { position: absolute; left: 4%; bottom: 7%; width: 25%; }
+
+/* 7. dots: the sign itself */
+.cover--flip-dot-sign { background: #15171a; }
+.cv-dot-sign { position: absolute; inset: 6% 3% auto; }
+.cv-dot-sign svg { display: block; width: 100%; }
+.cv-dot-text { position: absolute; left: 50%; bottom: 6%; translate: -50% 0; padding: 0.4cqw 3cqw 0.8cqw; background: #f5c812; font-size: 6.6cqw; line-height: 1.5; white-space: nowrap; rotate: -2deg; transition: rotate 0.3s, scale 0.3s; }
+.post:hover .cv-dot-text { rotate: 2deg; scale: 1.06; }

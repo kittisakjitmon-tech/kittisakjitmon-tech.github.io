@@ -218,12 +218,18 @@ h2::before {
 .intro .lead--quiet { margin-top: 14px; }
 .intro .actions { margin-top: 34px; }
 
-.portrait-wrap { position: relative; }
+.portrait-wrap { position: relative; margin-top: 74px; border-radius: 18px 18px 0 0; }
+/* A yellow sign with the photo cut out in front of it; the head clears the top edge. */
 .portrait-wrap::before {
-  content: ''; position: absolute; inset: 14px -14px -14px 14px;
-  border-radius: 14px; background: var(--yellow);
+  content: ''; position: absolute; inset: 0; border-radius: 18px;
+  background: radial-gradient(circle, #e0b400 31%, transparent 33%) 0 0 / 20px 20px, var(--yellow);
 }
-.portrait { position: relative; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: var(--line); }
+.portrait {
+  position: relative; display: block; width: 72%; margin: 0 auto; translate: 4% 0;
+  margin-top: -74px; border-radius: 0 0 18px 18px;
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3); transform-origin: 50% 100%;
+}
+.portrait-wrap:hover .portrait { scale: 1.045; }
 .facts { margin-top: 38px; display: grid; gap: 14px; }
 .facts dt { font-size: 14px; color: var(--muted); line-height: 1.4; }
 .facts dd { font-weight: 500; line-height: 1.45; }
@@ -497,19 +503,7 @@ li[data-state='done'] .seg b { transform: none; }
 .card p { margin-top: 8px; font-size: 15.5px; line-height: 1.6; color: var(--muted); }
 :lang(th) .card p { line-height: 1.8; }
 
-/* ---------- other work ---------- */
-.projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
-.project {
-  display: flex; flex-direction: column; gap: 12px;
-  padding: clamp(22px, 3vw, 34px); border-radius: 18px; background: var(--surface);
-  border: 1.5px solid transparent; transition: transform 0.2s, border-color 0.2s;
-}
-.project:hover { transform: translateY(-4px); border-color: var(--ink); }
-.project h3 { font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -0.02em; }
-.project-kind { margin-top: -6px; font-size: 15px; font-weight: 500; color: var(--muted); }
-.project .chips { margin-top: 2px; }
-.project .inline-links { margin-top: auto; padding-top: 10px; }
-
+/* ---------- chips ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips li {
   padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--line);
@@ -554,9 +548,9 @@ li[data-state='done'] .seg b { transform: none; }
 }
 
 @media (max-width: 899px) {
-  .portrait-wrap::before { inset: 8px -8px -8px 8px; }
+  .portrait-wrap { margin-top: 34px; }
+  .portrait { margin-top: -34px; width: 78%; }
   .intro-side .facts { margin-top: 0; }
-  .projects { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {

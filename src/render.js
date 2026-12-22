@@ -1,4 +1,7 @@
 import { links } from './content.js';
+import { projects, extras, shotUrl } from './work.js';
+import { posts } from './blog/posts.js';
+import { cover } from './blog/covers.js';
 
 const esc = (value) =>
   String(value).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
@@ -59,8 +62,8 @@ function intro(c) {
         </div>
       </div>
       <aside class="intro-side" data-rise>
-        <div class="portrait-wrap">
-          <img class="portrait" src="kittisak.jpg" width="720" height="720" alt="${esc(h.photoAlt)}" />
+        <div class="portrait-wrap" data-portrait>
+          <img class="portrait" src="kittisak.webp" width="442" height="698" alt="${esc(h.photoAlt)}" />
         </div>
         <dl class="facts">
           ${h.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
@@ -121,7 +124,7 @@ function mock(m) {
 function bos(c) {
   const b = c.bos;
   return `
-  <section id="work" class="band band--surface">
+  <section id="bos" class="band band--surface">
     <div class="wrap">
       <h2>${esc(b.title)}</h2>
       <div class="split">
@@ -191,27 +194,89 @@ function bos(c) {
   </section>`;
 }
 
-function more(c) {
-  const m = c.more;
+const picture = (shot, alt) =>
+  `<img src="${shotUrl(shot)}" width="1440" height="900" loading="lazy" decoding="async" alt="${esc(alt)}" />`;
+
+// The showcase: project text on the left, one three.js sign on the right that
+// flips to whichever project is being read. Without WebGL, or with reduced
+// motion, each project shows its own row of pictures instead.
+function show(c, lang) {
+  const t = c.show;
+  const label = { live: t.live, source: t.source };
+  const beat = (p, i) => {
+    const x = p[lang];
+    return `
+        <article class="beat${i ? '' : ' is-on'}" id="work-${p.id}" data-beat="${i}">
+          <span class="beat-icon">${p.icon}</span>
+          <h3>${esc(x.name)}</h3>
+          <p class="beat-kind">${esc(x.kind)}</p>
+          <div class="beat-shots">
+            ${p.shots.map((s, k) => `<figure>${picture(s, `${x.name}: ${x.captions[k]}`)}<figcaption>${esc(x.captions[k])}${p.sample ? `, ${esc(t.sample)}` : ''}</figcaption></figure>`).join('')}
+          </div>
+          <p class="beat-text">${esc(x.text)}</p>
+          <ul class="chips" aria-label="${esc(t.stack)}">${p.stack.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+          <div class="actions">
+            <a class="btn" href="blog/${p.post}/">${esc(t.read)}</a>
+            ${p.links.map(([kind, href]) => `<a class="btn btn--line" ${ext(href)}>${esc(label[kind])}</a>`).join('')}
+          </div>
+        </article>`;
+  };
   return `
-  <section id="more" class="band band--dots">
+  <section id="work" class="band band--asphalt show">
     <div class="wrap">
-      <h2>${esc(m.title)}</h2>
-      <div class="projects" data-stagger>
-        ${m.projects
+      <div class="show-head">
+        <h2>${esc(t.title)}</h2>
+        <p class="lead">${esc(t.lead)}</p>
+      </div>
+      <div class="show-grid" data-show>
+        <div class="show-stage">
+          <div data-wall-slot></div>
+          <div class="show-bar">
+            <p class="show-cap"><b data-cap-name></b> <span data-cap></span> <em data-sample>${esc(t.sample)}</em></p>
+            <div class="show-ctl">
+              <span class="lamps" data-lamps aria-hidden="true"></span>
+              <button type="button" data-turn="-1" aria-label="${esc(t.prev)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" data-turn="1" aria-label="${esc(t.next)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="beats">${projects.map(beat).join('')}
+        </div>
+      </div>
+      <h3 class="sub">${esc(t.also)}</h3>
+      <div class="extras">
+        ${extras
           .map(
             (p) => `
-        <article class="project">
-          <h3>${esc(p.name)}</h3>
-          <p class="project-kind">${esc(p.kind)}</p>
-          <p>${esc(p.text)}</p>
-          <ul class="chips">${splitList(p.stack).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-          <ul class="inline-links">
-            ${p.links.map(([label, href]) => `<li><a ${ext(href)}>${esc(label)}</a></li>`).join('')}
-          </ul>
-        </article>`,
+        <a class="extra" ${ext(p.href)}>
+          <span class="extra-shot">${picture(p.shot, p[lang].name)}</span>
+          <span class="extra-text"><b>${esc(p[lang].name)}</b><span>${esc(p[lang].text)}</span><span class="extra-go">${esc(label[p.link])}</span></span>
+        </a>`,
           )
           .join('')}
+      </div>
+    </div>
+  </section>`;
+}
+
+export const postCard = (post, lang, base = '', mod = '') => `
+        <a class="post${mod ? ` post--${mod}` : ''}" href="${base}blog/${post.slug}/">
+          ${cover(post.slug, lang, base)}
+          <span class="post-title">${esc(post[lang].title)}</span>
+          <span class="post-desc">${esc(post[lang].desc)}</span>
+        </a>`;
+
+function blog(c, lang) {
+  const b = c.blog;
+  return `
+  <section id="blog" class="band band--dots">
+    <div class="wrap">
+      <div class="blog-head">
+        <div><h2>${esc(b.title)}</h2><p class="lead">${esc(b.lead)}</p></div>
+        <a class="btn btn--line" href="blog/">${esc(b.all)}</a>
+      </div>
+      <div class="posts posts--home" data-stagger>
+        ${posts.slice(0, 5).map((p, i) => postCard(p, lang, '', i ? '' : 'big')).join('')}
       </div>
     </div>
   </section>`;
@@ -308,7 +373,7 @@ function contact(c, lang) {
 }
 
 export function renderPage(c, lang) {
-  return intro(c) + bos(c) + more(c) + experience(c) + skills(c) + contact(c, lang);
+  return intro(c) + show(c, lang) + bos(c) + blog(c, lang) + experience(c) + skills(c) + contact(c, lang);
 }
 
 export function renderFooter(c) {
