@@ -202,7 +202,7 @@ const picture = (shot, alt) =>
 // motion, each project shows its own row of pictures instead.
 function show(c, lang) {
   const t = c.show;
-  const label = { live: t.live, source: t.source };
+  const label = { live: t.live, try: t.try, source: t.source };
   const beat = (p, i) => {
     const x = p[lang];
     return `
