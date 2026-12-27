@@ -10,9 +10,9 @@ A home page and a small blog in Thai and English, built with Vite, [three.js](ht
 
 - **Flip-dot board.** The sign at the top is a three.js `InstancedMesh` of two-sided discs, modelled on the flip-dot price signs at gas stations. Text is laid out with a 5x7 dot font, each disc flips on its diagonal, and the board reacts to the pointer (move to flip, click for a ripple). It renders only when something changes and pauses when off screen.
 - **Screenshot wall.** The Work section is one roadside sign in three.js. Screenshots are cut across square tiles that turn on their diagonal; scrolling flips the sign to the next project, brushing over it peeks at the next screen, and a click ripples the whole sign over. The dot strip under it spells the project name.
-- **Blog.** Seven short posts about how the work was built. Each cover is laid out by hand in HTML and CSS.
+- **Blog.** Eight short posts about how the work was built. Each cover is laid out by hand in HTML and CSS.
 - **Ticker.** A second, thinner board scrolls the stack as one line of dots.
-- **BOS illustration.** A drawn back-office dashboard and POS with sample data: tanks fill, the sale total counts up and the POS goes offline and syncs. Screenshots of BOS and the orders app in the Work section are filled with sample data.
+- **BOS illustration.** A drawn back-office dashboard and POS with sample data: tanks fill, the sale total counts up and the POS goes offline and syncs. Screenshots of BOS, KodKhai and the orders app in the Work section are filled with sample data.
 - **Totalizer wheels.** The BOS numbers roll in like the mechanical counter on a fuel pump.
 - **Architecture diagram and release pipeline** for BOS, the back-office and POS platform I build at KGH Logistics and Supply. The pipeline animation is an illustration, not a live build.
 - **Receipt.** The contact section prints a POS receipt.

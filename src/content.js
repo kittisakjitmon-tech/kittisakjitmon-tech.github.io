@@ -11,6 +11,7 @@ export const links = {
   spsVite: 'https://github.com/kittisakjitmon-tech/sps-property-project',
   spsNext: 'https://github.com/kittisakjitmon-tech/sps-property-chonburi-nextjs',
   ijerd: 'https://github.com/kittisakjitmon-tech/ijerd-topup',
+  kodkhai: 'https://kodkhai.com/',
 };
 
 // Shown on the flip-dot board. Latin only: the sign has a 5x7 dot font.

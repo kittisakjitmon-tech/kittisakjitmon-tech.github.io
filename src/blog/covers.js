@@ -3,6 +3,7 @@
 import { GLYPHS } from '../board/font5x7.js';
 
 const words = {
+  kodkhai: { en: ['Built for one shop', 'Now any shop can join'], th: ['ทำให้ร้านเดียว', 'ตอนนี้ร้านไหนก็ใช้ได้'] },
   'pos-offline': { en: ['No internet?', 'Keep selling', '10 bills waiting'], th: ['เน็ตหลุด', 'ก็ยังขายได้', 'รอส่ง 10 บิล'] },
   'orders-one-screen': { en: ['4 channels', '1 rail', 'Counter'], th: ['4 ช่องทาง', 'ราวเดียว', 'หน้าร้าน'] },
   'bcp-3d-colours': { en: ['Try it', 'on the', 'building'], th: ['ลองสี', 'บนตึก', 'ก่อนสั่ง'] },
@@ -34,7 +35,18 @@ function dotWord(word) {
 
 const COLOURS = ['#f5c812', '#e8752a', '#b3161b', '#6fb43f', '#1b2a7a', '#14161a', '#c9ccd1', '#7b5236', '#3f8fd2', '#d9a441', '#8a8f96', '#0e6b57'];
 
+// A market stall: striped awning, posts and a counter.
+const stall = (c) => {
+  const stripe = (i) => `<path d="M${i * 20} 0h20v34a10 10 0 0 1-20 0z" fill="${i % 2 ? '#fff' : c}"/>`;
+  return `<svg viewBox="0 0 140 120" aria-hidden="true"><path d="M12 30v88M128 30v88" stroke="#14161a" stroke-width="6"/><path d="M6 76h128v42H6z" fill="${c}"/><path d="M0 72h140v10H0z" fill="#14161a"/>${[0, 1, 2, 3, 4, 5, 6].map(stripe).join('')}</svg>`;
+};
+
 const draw = {
+  kodkhai: (t) => `
+    <div class="cv-kk-street">${['#e3242b', '#0e6b57', '#1443c4', '#f5a81c'].map((c, i) => `<span style="--i:${i}">${stall(c)}</span>`).join('')}</div>
+    <p class="cv-kk-a">${t[0]}</p>
+    <p class="cv-kk-b">${t[1]}</p>`,
+
   'pos-offline': (t, base) => `
     <img class="cv-pos-shot" src="${base}shots/pos-goods.webp" alt="" loading="lazy" />
     <p class="cv-pos-a">${t[0]}</p>

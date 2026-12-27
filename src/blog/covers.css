@@ -71,3 +71,16 @@
 .cv-dot-sign svg { display: block; width: 100%; }
 .cv-dot-text { position: absolute; left: 50%; bottom: 6%; translate: -50% 0; padding: 0.4cqw 3cqw 0.8cqw; background: #f5c812; font-size: 6.6cqw; line-height: 1.5; white-space: nowrap; rotate: -2deg; transition: rotate 0.3s, scale 0.3s; }
 .post:hover .cv-dot-text { rotate: 2deg; scale: 1.06; }
+
+/* 8. stalls: the first shop is big, the ones that joined line up beside it */
+.cover--kodkhai { background: #ffd3bd; }
+.cover--kodkhai::before { content: ''; position: absolute; inset: 58% 0 0; background: #0e4a3c; }
+.cv-kk-street { position: absolute; inset: 0 4% 42%; display: flex; align-items: flex-end; gap: 2.6cqw; }
+.cv-kk-street span { flex: 17 1 0; transform-origin: 50% 100%; transition: translate 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) calc(var(--i) * 60ms); }
+.cv-kk-street span:first-child { flex-grow: 34; }
+.cv-kk-street svg { display: block; width: 100%; }
+.post:hover .cv-kk-street span { translate: 0 -2.4cqw; }
+.cv-kk-a, .cv-kk-b { position: absolute; left: 4%; line-height: 1.35; white-space: nowrap; }
+.cv-kk-a { top: 60%; color: #fff; font-size: 6.4cqw; }
+.cv-kk-b { top: 75%; color: #ffd3bd; font-size: 9cqw; }
+:lang(en) .cv-kk-b { font-size: 8.4cqw; }
